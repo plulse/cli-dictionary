@@ -23,7 +23,7 @@ Needs the Android SDK and Java 17 or newer.
     ./gradlew :app:testDebugUnitTest :app:assembleDebug
 
 ## Licences
-The code of this app is under the [MIT licence](LICENSE). These parts are other people's and keep their own:
+The code of this app is under the [MIT licence](LICENSE.md). These parts are other people's and keep their own:
 
 - **The word list,** `app/src/main/assets/words.dict`, is under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The words are from JMdict and the kanji from KANJIDIC2, both the property of the Electronic Dictionary Research and Development Group and used in conformance with its [licence](https://www.edrdg.org/edrdg/licence.html). Its other sources, such as the JLPT levels and how common each word is, are in `app/src/main/assets/about.txt`, which the app shows too.
 - **The Hack font,** in `app/src/main/res/font`, is under the licences in `licences/Hack.md`.

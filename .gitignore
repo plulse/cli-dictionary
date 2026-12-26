@@ -9,3 +9,4 @@ phone/shots/
 emulator.txt
 start.txt
 build.txt
+__pycache__/
