@@ -1,0 +1,6 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="#00EB46" android:strokeWidth="3" android:pathData="M30,32h48v44h-48z" />
+    <path android:strokeColor="#00EB46" android:strokeWidth="4" android:pathData="M36,47l7,7l-7,7" />
+    <!-- 文, a word or a text -->
+    <path android:strokeColor="#00EB46" android:strokeWidth="3.4" android:pathData="M60,39v7M48,46h24M67,46C65,56 59,64 48,69M53,46C55,56 61,64 72,69" />
+</vector>

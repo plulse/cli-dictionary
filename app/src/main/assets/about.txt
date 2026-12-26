@@ -1,0 +1,63 @@
+This app works offline and has no permissions, so it can't use the internet. The words you look at stay on this phone.
+
+You can also select text in another app and choose CLI dictionary in its menu.
+
+WORDS: JMdict. KANJI: KANJIDIC2. Both are the property of the Electronic Dictionary Research and Development Group, and are used in conformance with the Group's licence: https://www.edrdg.org/edrdg/licence.html. They are under Creative Commons Attribution-ShareAlike 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). They were packed into another format, and the list of words in this app is under the same licence. JMdict: https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project. KANJIDIC2: https://www.edrdg.org/wiki/index.php/KANJIDIC_Project.
+
+They came from the packages @johnmorrisdotca/jisho by John Morris (https://github.com/johnmorrisdotca/jisho) and, for rarer kanji, jamdict-data by Le Tuan Anh (https://github.com/neocl/jamdict-data).
+
+JLPT LEVELS: Jonathan Waller's JLPT Resources (http://www.tanos.co.uk/jlpt/), under Creative Commons BY. They are one person's lists. The test itself doesn't publish any.
+
+HOW COMMON A WORD IS: the order of words in @langle/ja (https://github.com/stkhat/langle), under Creative Commons Attribution-ShareAlike 4.0. It was made from:
+- FrequencyWords by Hermit Dave, from OpenSubtitles 2018 (https://github.com/hermitdave/FrequencyWords), CC BY-SA 4.0
+- Wiktionary, by its contributors, through kaikki.org (https://kaikki.org/dictionary/Japanese/), CC BY-SA 4.0
+- Leipzig Corpora Collection, Leipzig University: D. Goldhahn, T. Eckart and U. Quasthoff (2012), Building Large Monolingual Dictionaries at the Leipzig Corpora Collection: From 100 to 200 Languages (https://wortschatz.uni-leipzig.de), CC BY 4.0
+- Tatoeba, by its contributors (https://tatoeba.org), CC BY 2.0 FR
+
+FONT: Hack, by Source Foundry and its contributors, under the MIT licence and the Bitstream Vera licence (https://github.com/source-foundry/Hack).
+
+The work in the Hack project is Copyright 2018 Source Foundry Authors and licensed under the MIT License
+
+The work in the DejaVu project was committed to the public domain.
+
+Bitstream Vera Sans Mono Copyright 2003 Bitstream Inc. and licensed under the Bitstream Vera License with Reserved Font Names "Bitstream" and "Vera"
+
+### MIT License
+
+Copyright (c) 2018 Source Foundry Authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+### BITSTREAM VERA LICENSE
+
+Copyright (c) 2003 by Bitstream, Inc. All Rights Reserved. Bitstream Vera is a trademark of Bitstream, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of the fonts accompanying this license ("Fonts") and associated documentation files (the "Font Software"), to reproduce and distribute the Font Software, including without limitation the rights to use, copy, merge, publish, distribute, and/or sell copies of the Font Software, and to permit persons to whom the Font Software is furnished to do so, subject to the following conditions:
+
+The above copyright and trademark notices and this permission notice shall be included in all copies of one or more of the Font Software typefaces.
+
+The Font Software may be modified, altered, or added to, and in particular the designs of glyphs or characters in the Fonts may be modified and additional glyphs or characters may be added to the Fonts, only if the fonts are renamed to names not containing either the words "Bitstream" or the word "Vera".
+
+This License becomes null and void to the extent applicable to Fonts or Font Software that has been modified and is distributed under the "Bitstream Vera" names.
+
+The Font Software may be sold as part of a larger software package but no copy of one or more of the Font Software typefaces may be sold by itself.
+
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL BITSTREAM OR THE GNOME FOUNDATION BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Except as contained in this notice, the names of Gnome, the Gnome Foundation, and Bitstream Inc., shall not be used in advertising or otherwise to promote the sale, use or other dealings in this Font Software without prior written authorization from the Gnome Foundation or Bitstream Inc., respectively. For further information, contact: fonts at gnome dot org.
