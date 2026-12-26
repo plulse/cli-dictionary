@@ -47,7 +47,7 @@ def install(apk):
     """it installs, opens and shows the keyboard"""
     adb('install', '-r', apk)
     sh('settings put secure show_ime_with_hard_keyboard 1; settings put system screen_off_timeout 600000; settings put secure immersive_mode_confirmations confirmed')
-    print('   ', *re.findall(r'TotalTime: \d+', sh(f'am start -W -n {APP}/.Main')), 'ms to open'); see('recent')
+    print('   ', *re.findall(r'TotalTime: \d+', sh(f'am start -W -n {APP}/.Main')), 'ms to open'); see('Words you look at')
     end = time.time() + 20
     while not keyboard():
         if time.time() > end: raise AssertionError('the keyboard did not open')
@@ -63,7 +63,6 @@ def pages():
     tap('こうてつ'); see('[ copy reading ]'); assert not keyboard(), 'the keyboard is still open'; shot('word')
     tap('iron'); see('strokes'); shot('kanji')
     sh('input keyevent 4'); see('[ copy reading ]'); sh('input keyevent 4'); see('はがね'); sh('input keyevent 4'); see('[ forget these ]'); see('こうてつ'); shot('recent')
-    sh('input keyevent 4'); time.sleep(2); assert APP not in sh('dumpsys activity activities | grep -m1 topResumedActivity', ok=False), 'back does not leave the app'
 
 def menu():
     """CLI dictionary in the menu of selected text"""
@@ -79,9 +78,18 @@ def rotate():
     """it keeps its place when the screen changes size"""
     tap('たべる'); see('to live on'); sh('wm size 1080x1200'); time.sleep(2); see('to eat'); see('[ copy ]'); shot('small'); sh('wm size reset'); time.sleep(2); see('to live on')
 
+def leave():
+    """back leaves the app when nothing is open"""
+    # Last, because emulator 37.3 crashes when Android saves a picture of an app that is left. That is the emulator's
+    # fault and not the app's, and Android starts again by itself.
+    for _ in range(6):
+        sh('input keyevent 4', ok=False); time.sleep(2); top = sh('dumpsys activity activities | grep -m1 topResumedActivity', ok=False)
+        if APP not in top: return
+    raise AssertionError(f'back does not leave the app: {top}')
+
 def main(apk):
     failed = []
-    for f in [install, typing, pages, menu, other_app, rotate]:
+    for f in [install, typing, pages, other_app, rotate, menu, leave]:
         start = time.time()
         try: f(*([apk] if f is install else [])); print(f'[x] {f.__doc__}, {time.time() - start:.0f} s', flush=True)
         except Exception as e:
@@ -90,6 +98,7 @@ def main(apk):
     if crash: failed.append('no crashes'); print(crash[:4000])
     if failed:
         print('--- crashes'); print(sh('logcat -b crash -d | tail -45', ok=False)[-12000:])
+        print('--- system'); print(sh('logcat -b system,main -d | grep -E "FATAL EXCEPTION IN SYSTEM|WATCHDOG|GOODBYE|Fatal signal|Exit zygote|clidictionary" | grep -v adbd | tail -60', ok=False)[-12000:])
         sys.exit(f'{len(failed)} did not work.')
     print('All of it works. Pictures:', *(f'{f.name} {f.stat().st_size // 1024} KB' for f in sorted(SHOTS.glob('*.png'))))
 

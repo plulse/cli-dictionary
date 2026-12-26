@@ -35,7 +35,7 @@ Needs JDK 17 or newer and Android SDK 36, with `ANDROID_HOME` set.
 
 - All tests: `./gradlew :app:testDebugUnitTest` (about half a minute). One: add `--tests '*SearchTest'`. If the Robolectric download is blocked, add `-ProbolectricRepo=https://maven-central.storage-download.googleapis.com/maven2`.
 - `SearchTest` looks things up in the real word list. `ScreenTest` uses the real screens and saves pictures to `app/build/shots`, so look at them after changing a screen.
-- Every push that changes more than text is tested on GitHub (`test.yml`), also on a virtual phone with Android 17 (`phone/test.py`). Its pictures are kept with the run as `phone-pictures`, with small copies in the log: save the log and run `python3 phone/pictures.py read <log> <folder>`.
+- Every push that changes more than text is tested on GitHub (`test.yml`), also on a virtual phone with Android 17 (`phone/test.py`). That takes 3 to 4 minutes, so check in after 5. Its pictures are kept with the run as `phone-pictures`, with small copies in the log: save the log and run `python3 phone/pictures.py read <log> <folder>`.
 - What only the real phone shows: the fold, the front screen, and Samsung's own menu of selected text.
 
 ## The word list
