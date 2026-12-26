@@ -22,6 +22,9 @@ Needs the Android SDK and Java 17 or newer.
 
     ./gradlew :app:testDebugUnitTest :app:assembleDebug
 
+## Releasing
+Change `VERSION`, add one to `BUILD`, add a heading to `CHANGELOG.md`, then run the Release workflow. It needs the `SIGNING_KEY` secret, which is `tar cz release.jks signing.properties | base64 -w0`. Keep a copy of that key safe, and never commit it: updates only install if they are signed with it.
+
 ## Licences
 The code of this app is under the [MIT licence](LICENSE.md). These parts are other people's and keep their own:
 

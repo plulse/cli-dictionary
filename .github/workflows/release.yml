@@ -1,0 +1,138 @@
+# Builds, tests, signs and publishes the version named in VERSION. It only runs when started by hand:
+# Actions tab > Release > Run workflow. If that version is already published, it only tests the build.
+name: Release
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency: release
+
+jobs:
+  # Each change is tested once. A pass of the same code on any branch counts, a test of it that is still
+  # running is waited for, and only code that has neither is tested here.
+  tested:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      test: ${{ steps.look.outputs.test }}
+      run: ${{ steps.look.outputs.run }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          T=$(tools/tested.sh) || T=
+          case "$T" in
+            passed*) echo "test=passed" >> "$GITHUB_OUTPUT"; echo "::notice::This code has already passed, in ${T#* }." ;;
+            running*) echo "test=running" >> "$GITHUB_OUTPUT"; echo "run=${T#* }" >> "$GITHUB_OUTPUT"; echo "::notice::This code is being tested in run ${T#* }, so that is waited for." ;;
+            *) echo "test=none" >> "$GITHUB_OUTPUT"; echo "::notice::This code has not passed yet, so the tests run now." ;;
+          esac
+  waited:
+    needs: tested
+    if: needs.tested.outputs.test == 'running'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      actions: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ needs.tested.outputs.run }}
+        run: |
+          set -eu
+          while :; do
+            S=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" --jq 'if .status == "completed" then .conclusion else "running" end') || S=running
+            [ "$S" = running ] || break
+            sleep 15
+          done
+          echo "Run $RUN: $S"
+          [ "$S" = success ] || { echo "::error::The test of this code ended as $S, so nothing is released."; exit 1; }
+  test:
+    needs: tested
+    if: needs.tested.outputs.test == 'none'
+    permissions:
+      actions: read
+      contents: read
+    uses: ./.github/workflows/test.yml
+  # Runs alongside the tests, to save time. Nothing is published unless they pass.
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check the signing key is there
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        run: |
+          [ -n "$SIGNING_KEY" ] || { echo "::error::There is no repository secret named SIGNING_KEY. Add it in Settings > Secrets and variables > Actions, under Repository secrets."; exit 1; }
+          printf %s "$SIGNING_KEY" | tr -d '[:space:]' | base64 -d 2>/dev/null | tar tz >/dev/null 2>&1 || { echo "::error::SIGNING_KEY is not complete. Copy the whole text again."; exit 1; }
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Build and sign
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        run: |
+          set -eu
+          trap 'rm -f release.jks signing.properties' EXIT
+          printf %s "$SIGNING_KEY" | tr -d '[:space:]' | base64 -d | tar xz release.jks signing.properties
+          ./gradlew :app:assembleRelease
+      - name: Check the APK
+        run: |
+          set -eu
+          V=$(cat VERSION); B=$(cat BUILD); APK="cli-dictionary-$V.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$APK"
+          TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+          # A different key would make an APK that can't update the installed app.
+          "$TOOLS/apksigner" verify --print-certs "$APK" > certs.txt
+          grep -q 3fb92abb30a4cf61b463d59026c1405b5bcb18a1abaf3323d72421a8561c437a certs.txt || { echo "::error::Signed with the wrong key."; exit 1; }
+          "$TOOLS/aapt2" dump badging "$APK" > badging.txt
+          if grep -q "^uses-permission: " badging.txt; then echo "::error::The dictionary must not ask for permissions."; exit 1; fi
+          grep -q "versionCode='$B' versionName='$V'" badging.txt || { echo "::error::The APK has the wrong version."; exit 1; }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release
+          path: cli-dictionary-*.apk
+          if-no-files-found: error
+          retention-days: 1
+  publish:
+    needs: [tested, waited, test, build]
+    # Said in full, since a job is otherwise left out when one before it was.
+    if: >-
+      ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.build.result == 'success' && needs.tested.result == 'success'
+      && (needs.tested.outputs.test == 'passed' || needs.waited.result == 'success' || needs.test.result == 'success') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          V=$(cat VERSION)
+          if gh release view "v$V" >/dev/null 2>&1; then
+            echo "::notice::v$V is already published, so nothing was released. The build and signing key both work."
+            exit 0
+          fi
+          awk '/^## /{n++} n==1 && !/^## /' CHANGELOG.md > notes.txt
+          gh release create "v$V" --target "$GITHUB_SHA" --title "CLI Dictionary $V" --notes-file notes.txt "cli-dictionary-$V.apk"

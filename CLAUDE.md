@@ -38,6 +38,12 @@ Needs JDK 17 or newer and Android SDK 36, with `ANDROID_HOME` set.
 - Every push that changes more than text is tested on GitHub (`test.yml`), also on a virtual phone with Android 17 (`phone/test.py`). That takes 3 to 4 minutes, so check in after 5. Its pictures are kept with the run as `phone-pictures`, with small copies in the log: save the log and run `python3 phone/pictures.py read <log> <folder>`.
 - What only the real phone shows: the fold, the front screen, and Samsung's own menu of selected text.
 
+## Releasing
+
+1. Set `VERSION` and `BUILD`, and add a heading at the top of `CHANGELOG.md`. The text under it becomes the release notes.
+2. Push `main`, then run the Release workflow on it. It can start while the Test is still running: it builds meanwhile, waits for the Test, and publishes only if it passes. `tools/tested.sh` says whether the code has passed.
+3. It signs with the `SIGNING_KEY` secret and checks the version, the key and that there are no permissions. Then check the published file.
+
 ## The word list
 
 `app/src/main/assets/words.dict` is made by `python3 tools/make_words.py` (about 20 seconds). JMdict's own site and jmdict-simplified's downloads are blocked in the cloud threads, so it comes from npm and PyPI packages with fixed checksums. To update the words, change the address and checksum there, run it, run the tests, and commit the new file. The same input always makes the same file.
